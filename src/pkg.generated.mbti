@@ -10,11 +10,11 @@ import {
 // Errors
 
 // Types and methods
-type MagickBooleanType derive(@debug.Debug)
+#derive(@debug.Debug)
+type MagickBooleanType
 
 type MagickWand
 
 // Type aliases
 
 // Traits
-
