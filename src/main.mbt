@@ -706,7 +706,7 @@ fn main {
 
   let wand = magick_wand_new()
   let filename = "examples/peppers.png"
-  let filename = @encoding.encode(filename, encoding=UTF8)
+  let filename = @utf8.encode(filename)
   let result = magick_wand_read_image(wand, filename)
   println("Read image: \{result}")
 
@@ -745,7 +745,7 @@ fn main {
   println("Import raw DCT visualization pixels: \{result}")
 
   let dct_raw_filename = "examples/out/peppers_dct.png"
-  let dct_raw_filename = @encoding.encode(dct_raw_filename, encoding=UTF8)
+  let dct_raw_filename = @utf8.encode(dct_raw_filename)
   let result = magick_wand_write_image(wand, dct_raw_filename)
   println("Save raw DCT image: \{result}")
 
@@ -786,7 +786,7 @@ fn main {
     println("Import DCT visualization pixels: \{result}")
 
     let dct_filename = "examples/out/peppers_dct_q\{quality}.png"
-    let dct_filename = @encoding.encode(dct_filename, encoding=UTF8)
+    let dct_filename = @utf8.encode(dct_filename)
     let result = magick_wand_write_image(wand, dct_filename)
     println("Save DCT image (quality \{quality}): \{result}")
 
@@ -808,7 +808,7 @@ fn main {
     println("Import IDCT pixels: \{result}")
 
     let idct_filename = "examples/out/peppers_compressed_q\{quality}.png"
-    let idct_filename = @encoding.encode(idct_filename, encoding=UTF8)
+    let idct_filename = @utf8.encode(idct_filename)
     let result = magick_wand_write_image(wand, idct_filename)
     println("Save compressed image (quality \{quality}): \{result}")
   }

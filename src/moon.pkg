@@ -1,7 +1,7 @@
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/math",
-  "tonyfettes/encoding",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/x/fs",
 }
 
