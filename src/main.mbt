@@ -1,5 +1,5 @@
 ///|
-fn get_quantization_matrix() -> FixedArray[FixedArray[Int]] {
+fn get_quantization_matrix() -> FixedArray[FixedArray[Int32]] {
   let matrix = FixedArray::makei(8, _ => FixedArray::make(8, 0))
   let values = [
     [16, 11, 10, 16, 24, 40, 51, 61],
@@ -22,7 +22,7 @@ fn get_quantization_matrix() -> FixedArray[FixedArray[Int]] {
 ///|
 fn calculate_block_variance(
   block : FixedArray[FixedArray[Double]],
-  n : Int,
+  n : Int32,
 ) -> Double {
   let mut sum = 0.0
   let mut sum_sq = 0.0
@@ -43,10 +43,10 @@ fn calculate_block_variance(
 
 ///|
 fn adaptive_quantization_matrix(
-  base_matrix : FixedArray[FixedArray[Int]],
-  quality : Int,
+  base_matrix : FixedArray[FixedArray[Int32]],
+  quality : Int32,
   variance : Double,
-  channel : Int,
+  channel : Int32,
 ) -> FixedArray[FixedArray[Double]] {
   let scaled_matrix = FixedArray::makei(8, _ => FixedArray::make(8, 0.0))
   let base_scale_factor = if quality < 50 {
@@ -87,8 +87,8 @@ fn adaptive_quantization_matrix(
 
 ///|
 fn scale_quantization_matrix(
-  base_matrix : FixedArray[FixedArray[Int]],
-  quality : Int,
+  base_matrix : FixedArray[FixedArray[Int32]],
+  quality : Int32,
 ) -> FixedArray[FixedArray[Double]] {
   let scaled_matrix = FixedArray::makei(8, _ => FixedArray::make(8, 0.0))
   let scale_factor = if quality < 50 {
@@ -142,7 +142,7 @@ fn dequantize_dct_block(
 }
 
 ///|
-fn dct_1d(input : FixedArray[Double], n : Int) -> FixedArray[Double] {
+fn dct_1d(input : FixedArray[Double], n : Int32) -> FixedArray[Double] {
   let output = FixedArray::make(n, 0.0)
   for u = 0; u < n; u = u + 1 {
     let mut sum = 0.0
@@ -159,7 +159,7 @@ fn dct_1d(input : FixedArray[Double], n : Int) -> FixedArray[Double] {
 }
 
 ///|
-fn idct_1d(input : FixedArray[Double], n : Int) -> FixedArray[Double] {
+fn idct_1d(input : FixedArray[Double], n : Int32) -> FixedArray[Double] {
   let output = FixedArray::make(n, 0.0)
   for x = 0; x < n; x = x + 1 {
     let mut sum = 0.0
@@ -178,7 +178,7 @@ fn idct_1d(input : FixedArray[Double], n : Int) -> FixedArray[Double] {
 ///|
 fn dct_2d(
   input : FixedArray[FixedArray[Double]],
-  n : Int,
+  n : Int32,
 ) -> FixedArray[FixedArray[Double]] {
   let temp = FixedArray::makei(n, _ => FixedArray::make(n, 0.0))
   let output = FixedArray::makei(n, _ => FixedArray::make(n, 0.0))
@@ -206,7 +206,7 @@ fn dct_2d(
 ///|
 fn idct_2d(
   input : FixedArray[FixedArray[Double]],
-  n : Int,
+  n : Int32,
 ) -> FixedArray[FixedArray[Double]] {
   let temp = FixedArray::makei(n, _ => FixedArray::make(n, 0.0))
   let output = FixedArray::makei(n, _ => FixedArray::make(n, 0.0))
@@ -260,8 +260,8 @@ fn ycbcr_to_rgb(
 ///|
 fn pixels_to_double(
   pixels : FixedArray[Byte],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> FixedArray[FixedArray[FixedArray[Double]]] {
   let pixels_double = FixedArray::makei(3, _ => {
     FixedArray::makei(height, _ => FixedArray::make(width, 0.0))
@@ -284,8 +284,8 @@ fn pixels_to_double(
 ///|
 fn double_to_pixels(
   pixels_double : FixedArray[FixedArray[FixedArray[Double]]],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> FixedArray[Byte] {
   let pixels = FixedArray::make(3 * height * width, b'\x00')
   for j = 0; j < height; j = j + 1 {
@@ -338,9 +338,9 @@ fn double_to_pixels(
 ///|
 fn apply_dct_to_image(
   pixels_double : FixedArray[FixedArray[FixedArray[Double]]],
-  width : Int,
-  height : Int,
-  quality : Int,
+  width : Int32,
+  height : Int32,
+  quality : Int32,
 ) -> FixedArray[FixedArray[FixedArray[Double]]] {
   let block_size = 8
   let blocks_h = height / block_size
@@ -397,8 +397,8 @@ fn apply_dct_to_image(
 ///|
 fn apply_dct_raw(
   pixels_double : FixedArray[FixedArray[FixedArray[Double]]],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> FixedArray[FixedArray[FixedArray[Double]]] {
   let block_size = 8
   let blocks_h = height / block_size
@@ -444,9 +444,9 @@ fn apply_dct_raw(
 ///|
 fn apply_idct_to_image(
   pixels_dct : FixedArray[FixedArray[FixedArray[Double]]],
-  width : Int,
-  height : Int,
-  quality : Int,
+  width : Int32,
+  height : Int32,
+  quality : Int32,
 ) -> FixedArray[FixedArray[FixedArray[Double]]] {
   let block_size = 8
   let blocks_h = height / block_size
@@ -498,7 +498,7 @@ fn apply_idct_to_image(
 }
 
 ///|
-fn zigzag_order() -> FixedArray[(Int, Int)] {
+fn zigzag_order() -> FixedArray[(Int32, Int32)] {
   [
     (0, 0),
     (0, 1),
@@ -600,8 +600,8 @@ fn run_length_encode(data : FixedArray[Byte]) -> FixedArray[Byte] {
 ///|
 fn compress_coefficients(
   pixels_dct : FixedArray[FixedArray[FixedArray[Double]]],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> FixedArray[Byte] {
   let block_size = 8
   let blocks_h = height / block_size
@@ -645,8 +645,8 @@ fn compress_coefficients(
 ///|
 fn save_dct_binary(
   pixels_dct : FixedArray[FixedArray[FixedArray[Double]]],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
   filename : String,
 ) -> Unit {
   let data = compress_coefficients(pixels_dct, width, height)
@@ -655,16 +655,15 @@ fn save_dct_binary(
     @fs.write_bytes_to_file(filename, Bytes::from_array(data))
     println("Saved compressed DCT to \{filename} (\{data.length()} bytes)")
   } catch {
-    e =>
-      println("Failed to save DCT binary: \{@debug.render(@debug.to_repr(e))}")
+    e => println("Failed to save DCT binary: \{@debug.to_string(e)}")
   }
 }
 
 ///|
 fn visualize_dct(
   pixels_dct : FixedArray[FixedArray[FixedArray[Double]]],
-  width : Int,
-  height : Int,
+  width : Int32,
+  height : Int32,
 ) -> FixedArray[FixedArray[FixedArray[Double]]] {
   let pixels_visual = FixedArray::makei(3, _ => {
     FixedArray::makei(height, _ => FixedArray::make(width, 0.0))
@@ -706,7 +705,7 @@ fn main {
 
   let wand = magick_wand_new()
   let filename = "examples/peppers.png"
-  let filename = @encoding.encode(filename, encoding=UTF8)
+  let filename = @utf8.encode(filename)
   let result = magick_wand_read_image(wand, filename)
   println("Read image: \{result}")
 
@@ -745,7 +744,7 @@ fn main {
   println("Import raw DCT visualization pixels: \{result}")
 
   let dct_raw_filename = "examples/out/peppers_dct.png"
-  let dct_raw_filename = @encoding.encode(dct_raw_filename, encoding=UTF8)
+  let dct_raw_filename = @utf8.encode(dct_raw_filename)
   let result = magick_wand_write_image(wand, dct_raw_filename)
   println("Save raw DCT image: \{result}")
 
@@ -786,7 +785,7 @@ fn main {
     println("Import DCT visualization pixels: \{result}")
 
     let dct_filename = "examples/out/peppers_dct_q\{quality}.png"
-    let dct_filename = @encoding.encode(dct_filename, encoding=UTF8)
+    let dct_filename = @utf8.encode(dct_filename)
     let result = magick_wand_write_image(wand, dct_filename)
     println("Save DCT image (quality \{quality}): \{result}")
 
@@ -808,7 +807,7 @@ fn main {
     println("Import IDCT pixels: \{result}")
 
     let idct_filename = "examples/out/peppers_compressed_q\{quality}.png"
-    let idct_filename = @encoding.encode(idct_filename, encoding=UTF8)
+    let idct_filename = @utf8.encode(idct_filename)
     let result = magick_wand_write_image(wand, idct_filename)
     println("Save compressed image (quality \{quality}): \{result}")
   }

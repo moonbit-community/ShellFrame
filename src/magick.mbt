@@ -18,13 +18,14 @@ type SSizeT = Int64
 extern "C" fn magick_wand_new() -> MagickWand = "SFStubNewMagickWand"
 
 ///|
+#derive(Debug)
 enum MagickBooleanType {
   MagickFalse = 0
   MagickTrue = 1
-} derive(Debug)
+}
 
 ///|
-impl Show for MagickBooleanType with output(self, logger) {
+impl Show for MagickBooleanType with fn output(self, logger) {
   match self {
     MagickFalse => logger.write_string("MagickFalse")
     MagickTrue => logger.write_string("MagickTrue")
