@@ -1,0 +1,128 @@
+---
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/env",
+  "moonbitlang/core/path",
+}
+---
+
+///|
+let package_name : String = "ShellWen/shell-frame"
+
+///|
+fn normalize_whitespace(text : String) -> String {
+  let parts : Array[String] = []
+  let buf = StringBuilder()
+  for c in text {
+    if c == ' ' ||
+      c == '\t' ||
+      c == '\n' ||
+      c == '\r' ||
+      c == '\u{0b}' ||
+      c == '\u{0c}' {
+      if !buf.is_empty() {
+        parts.push(buf.to_string())
+        buf.reset()
+      }
+    } else {
+      buf.write_char(c)
+    }
+  }
+  if !buf.is_empty() {
+    parts.push(buf.to_string())
+  }
+  parts.join(" ")
+}
+
+///|
+async fn is_executable_file(path : String) -> Bool {
+  try
+    @fs.exists(path) &&
+    @fs.kind(path, follow_symlink=true) is Regular &&
+    @fs.can_execute(path)
+  catch {
+    _ => false
+  }
+}
+
+///|
+async fn command_exists(command : String) -> Bool {
+  let path_env = @env.get_env_var("PATH").unwrap_or("")
+  let extensions : Array[String] = if @path.sep == '\\' {
+    let pathext = @env.get_env_var("PATHEXT").unwrap_or(".EXE;.CMD;.BAT;.COM")
+    let exts : Array[String] = [""]
+    for ext in pathext.split(";") {
+      let ext = ext.trim().to_owned()
+      if ext != "" {
+        exts.push(ext)
+      }
+    }
+    exts
+  } else {
+    [""]
+  }
+  let delim = @path.delimiter.to_string()
+  for raw_dir in path_env.split(delim) {
+    let dir = raw_dir.trim(chars="\"").to_owned()
+    if dir == "" {
+      continue
+    }
+    for ext in extensions {
+      let candidate = (@path.Path(dir) / (command + ext)).to_string()
+      if is_executable_file(candidate) {
+        return true
+      }
+    }
+  }
+  false
+}
+
+///|
+async fn run_config(command : String, args : Array[String]) -> String {
+  try {
+    let result = @process.run(
+      command,
+      args,
+      stdin=Empty,
+      stdout=Collect,
+      stderr=Discard,
+      accepted_exit_code=code => code == 0,
+    )
+    normalize_whitespace(result.stdout_text())
+  } catch {
+    _ => ""
+  }
+}
+
+///|
+async fn magickwand_config() -> (String, String) {
+  if command_exists("MagickWand-config") {
+    return (
+      run_config("MagickWand-config", ["--cflags", "--cppflags"]),
+      run_config("MagickWand-config", ["--ldflags", "--libs"]),
+    )
+  }
+  if command_exists("pkg-config") {
+    return (
+      run_config("pkg-config", ["--cflags", "MagickWand"]),
+      run_config("pkg-config", ["--libs", "MagickWand"]),
+    )
+  }
+  ("", "")
+}
+
+///|
+fn main {
+  let (stub_cc_flags, link_flags) = magickwand_config()
+  let link_configs : Array[Json] = if link_flags == "" {
+    []
+  } else {
+    [{ "package": package_name, "link_flags": link_flags }]
+  }
+  let output : Json = {
+    "vars": { "MAGICKWAND_STUB_CC_FLAGS": stub_cc_flags },
+    "link_configs": link_configs,
+  }
+  println(output.stringify())
+}
